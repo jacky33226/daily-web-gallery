@@ -40,7 +40,7 @@ jobs:
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/catalog.json >/dev/null
           node scripts/verify.mjs
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   publish:
@@ -54,4 +54,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
