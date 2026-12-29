@@ -24,7 +24,12 @@ try {
     const first = page.locator('article').first()
     await first.waitFor()
     const name = await first.locator('h2').innerText()
-    assert.equal(await first.locator('img').evaluate((i) => i.naturalWidth > 0), true)
+    const readyImage = () =>
+      first.locator('img').evaluate(async (img) => {
+        await img.decode()
+        return img.naturalWidth
+      })
+    assert.equal(await readyImage(), 1360)
     const checkWidth = async () =>
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -32,6 +37,7 @@ try {
         'Overflow at ' + width,
       )
     const screenshot = async (label) => {
+      if (shots) await readyImage()
       if (shots) await page.screenshot({ path: shots + '/' + width + label + '.png', fullPage: true })
     }
     await checkWidth()

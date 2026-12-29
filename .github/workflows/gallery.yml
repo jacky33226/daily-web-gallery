@@ -33,6 +33,13 @@ jobs:
       - run: npm run build
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Smoke-test the generated site before publishing
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 -d dist >/dev/null 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/catalog.json >/dev/null
+          node scripts/verify.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
