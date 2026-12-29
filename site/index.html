@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dayfolio · 網站作品集</title>
+    <meta
+      name="description"
+      content="瀏覽 jacky33226 的每日網站作品，從實際畫面探索功能、線上展示與 GitHub 原始碼。"
+    />
+    <meta name="theme-color" content="#f8f9fc" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script type="module" src="gallery.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell top">
+        <a class="brand" href="./"><img src="mark.svg" width="38" height="38" alt="" />Dayfolio</a>
+        <nav>
+          <button type="button" id="saved" aria-pressed="false">
+            <span data-icon="bookmark"></span><span id="savedLabel">我的收藏</span
+            ><small id="savedCount" hidden></small>
+          </button>
+          <label class="language"
+            ><span data-icon="globe"></span><span id="languageText" aria-hidden="true">繁中</span
+            ><span data-icon="down"></span>
+            <select id="lang" aria-label="選擇語言">
+              <option value="0" lang="zh-Hant">繁體中文</option>
+              <option value="1" lang="en">English</option>
+              <option value="2" lang="ja">日本語</option>
+            </select>
+          </label>
+          <a
+            class="profile"
+            aria-label="GitHub · jacky33226"
+            href="https://github.com/jacky33226"
+            target="_blank"
+            rel="noopener"
+            data-icon="github"
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="intro">
+        <div>
+          <div class="eyebrow" lang="en">DAILY WEB GALLERY</div>
+          <h1><span id="heading">網站作品集</span><span class="count" id="count" hidden></span></h1>
+        </div>
+        <div class="tools">
+          <label class="search"
+            ><span data-icon="search"></span
+            ><input
+              type="search"
+              id="query"
+              maxlength="100"
+              autocomplete="off"
+              placeholder="搜尋作品、功能…"
+              aria-label="搜尋作品、功能"
+            /><kbd>/</kbd></label
+          >
+          <div class="views" role="group">
+            <button id="grid" data-icon="grid" aria-pressed="true" aria-label="卡片檢視"></button>
+            <button id="list" data-icon="list" aria-pressed="false" aria-label="清單檢視"></button>
+          </div>
+        </div>
+      </div>
+      <div id="summary" class="sr" role="status"></div>
+      <div id="gallery" aria-busy="true"></div>
+      <div id="empty" hidden>
+        <span data-icon="search"></span>
+        <h2></h2>
+        <p></p>
+        <button class="action" id="clear"></button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <noscript>請啟用 JavaScript 瀏覽目錄。Please enable JavaScript to browse the gallery.</noscript>
+    </main>
+    <footer class="shell">
+      <span>© <span id="year"></span> jacky33226</span>
+      <a href="https://github.com/jacky33226/daily-web-gallery" target="_blank" rel="noopener"
+        ><span id="repoLabel">目錄原始碼</span><span data-icon="arrow"></span
+      ></a>
+    </footer>
+    <template id="card">
+      <article>
+        <a class="preview" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <div class="window">
+            <div class="chrome"><i></i><i></i><i></i><span class="host">jacky33226.github.io</span></div>
+            <img width="1360" height="924" alt="" />
+          </div>
+        </a>
+        <div class="info">
+          <div class="meta">
+            <span class="kind"></span><time></time>
+            <button class="mark" data-icon="bookmark" aria-pressed="false"></button>
+          </div>
+          <h2></h2>
+          <p class="subtitle"></p>
+          <p class="desc"></p>
+          <ul class="tags"></ul>
+          <div class="links">
+            <a class="action visit" target="_blank" rel="noopener"
+              ><span></span><span data-icon="arrow"></span
+            ></a>
+            <a class="action source" target="_blank" rel="noopener"
+              ><span data-icon="github"></span><span></span
+            ></a>
+          </div>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

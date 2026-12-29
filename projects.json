@@ -1,0 +1,17 @@
+{
+  "web-20261229-ridge-outdoors": {
+    "title": "RIDGE",
+    "subtitle": ["山野裝備選物", "Outdoor gear", "アウトドア用品"],
+    "category": "shop",
+    "description": [
+      "為下一趟山行挑選露營裝備。依行程建立打包清單、估算背包重量，再把缺少的裝備加入購物袋。",
+      "Choose camping gear for your next trip. Build a packing list, check the weight and add missing items to your bag.",
+      "次の山旅に向けた道具選び。行程に合わせて持ち物リストを作り、装備の重さを確認して、足りない物をバッグに追加できます。"
+    ],
+    "tags": [
+      ["商品搜尋", "行前清單", "模擬結帳"],
+      ["Gear search", "Packing list", "Demo checkout"],
+      ["商品検索", "持ち物リスト", "購入体験"]
+    ]
+  }
+}
