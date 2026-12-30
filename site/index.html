@@ -10,8 +10,8 @@
     />
     <meta name="theme-color" content="#f8f9fc" />
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="gallery.css" />
-    <script type="module" src="gallery.js"></script>
+    <link rel="stylesheet" href="gallery.css?v=2" />
+    <script type="module" src="gallery.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -56,8 +56,8 @@
               id="query"
               maxlength="100"
               autocomplete="off"
-              placeholder="搜尋作品、功能…"
-              aria-label="搜尋作品、功能"
+              placeholder="搜尋作品、模組…"
+              aria-label="搜尋作品、模組"
             /><kbd>/</kbd></label
           >
           <div class="views" role="group">
@@ -66,6 +66,13 @@
           </div>
         </div>
       </div>
+      <section id="modules" aria-labelledby="moduleTitle" hidden>
+        <h2 id="moduleTitle"><span data-icon="modules"></span><span id="moduleLabel">功能模組</span></h2>
+        <button type="button" id="more" aria-expanded="false" aria-controls="filters">
+          <span></span><span data-icon="down"></span>
+        </button>
+        <div id="filters" role="group" aria-labelledby="moduleTitle"></div>
+      </section>
       <div id="summary" class="sr" role="status"></div>
       <div id="gallery" aria-busy="true"></div>
       <div id="empty" hidden>

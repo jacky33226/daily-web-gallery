@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core'
 import { mkdir, readFile, writeFile, cp, rm } from 'node:fs/promises'
-import { owner, base, gallery, publishedDate, metadata } from './catalog.mjs'
+import { owner, base, gallery, publishedDate, metadata, labelProject } from './catalog.mjs'
 
 const notes = JSON.parse(await readFile('projects.json', 'utf8'))
 const apiToken = process.env.GH_TOKEN
@@ -45,6 +45,7 @@ async function capture(browser, repo, path) {
     const data = await page.evaluate(() => ({
       title: document.title,
       description: document.querySelector('meta[name=description]')?.content,
+      modules: document.querySelector('meta[name="dayfolio:modules"]')?.content,
     }))
     await page.screenshot({ path, type: 'jpeg', quality: 88, animations: 'disabled', timeout: 18000 })
     return metadata(repo, data, notes[repo.name])
@@ -61,7 +62,7 @@ async function reuse(repo, old, path) {
   const data = await r.arrayBuffer()
   if (!data.byteLength || data.byteLength > 4000000) return
   await writeFile(path, new Uint8Array(data))
-  return { ...old, ...notes[repo.name] }
+  return labelProject(old, notes[repo.name])
 }
 const repos = await listings()
 const previous = await get(gallery + 'catalog.json')

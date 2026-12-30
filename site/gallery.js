@@ -1,5 +1,8 @@
+import { matching, moduleIndex, searchIndex } from './search.js'
+
 const $ = (s, scope = document) => scope.querySelector(s)
 const symbols = {
+  modules: '<path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
   bookmark: '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/>',
   globe:
     '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-5.5 5-5.5 14 0 19 5.5-5 5.5-14 0-19Z"/>',
@@ -32,7 +35,12 @@ const strings = {
   saves: ['我的收藏', 'Saved', 'お気に入り'],
   save: ['收藏', 'Save', 'お気に入りに追加'],
   remove: ['取消收藏', 'Unsave', 'お気に入りから削除'],
-  search: ['搜尋作品、功能…', 'Search projects, features…', '作品や機能を検索…'],
+  search: ['搜尋作品、模組…', 'Sites, modules…', '作品・機能を検索'],
+  modules: ['功能模組', 'Modules', '機能タグ'],
+  all: ['全部', 'All', 'すべて'],
+  more: ['更多模組', 'More modules', 'もっと見る'],
+  less: ['收合', 'Show less', '閉じる'],
+  filter: ['依模組篩選', 'Filter by module', '機能で絞り込む'],
   grid: ['卡片檢視', 'Card view', 'カード表示'],
   list: ['清單檢視', 'List view', 'リスト表示'],
   views: ['檢視方式', 'Layout', '表示形式'],
@@ -61,9 +69,9 @@ const strings = {
   ],
   none: ['找不到符合的作品', 'No matching projects', '一致する作品がありません'],
   hint: [
-    '試試作品名稱、功能或日期。',
-    'Try a project name, feature or date.',
-    '作品名、機能、日付で検索できます。',
+    '試試其他模組、作品名稱或日期。',
+    'Try another module, project name or date.',
+    '別の機能、作品名、日付で検索してください。',
   ],
   reset: ['查看所有作品', 'Show all projects', 'すべての作品を見る'],
   result: ['件作品', 'projects', '件の作品'],
@@ -98,11 +106,78 @@ const warn = (k) => {
   $('#error').hidden = false
   $('#error').textContent = tr(k)
 }
-const norm = (s) =>
-  s
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[.\/-]/g, ' ')
+const filters = $('#filters')
+const more = $('#more')
+const compact = matchMedia('(max-width: 880px)')
+let modules = new Map()
+let selected = ''
+let expanded = false
+
+function choose(key) {
+  selected = key === selected ? '' : key
+  expanded = false
+  const url = new URL(location.href)
+  if (selected) url.searchParams.set('module', selected)
+  else url.searchParams.delete('module')
+  history.replaceState(null, '', url)
+  draw()
+}
+
+function moduleButton(key, label, count) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.dataset.module = key
+  button.setAttribute('aria-pressed', key === selected)
+  button.textContent = label
+  if (count != null) {
+    const number = document.createElement('small')
+    number.textContent = count
+    button.append(number)
+  } else {
+    button.setAttribute('aria-label', tr('filter') + ' · ' + label)
+  }
+  button.onclick = () => {
+    choose(key)
+    const active = filters.querySelector('[aria-pressed="true"]')
+    active.focus({ preventScroll: true })
+    if (active.getBoundingClientRect().top < 0) $('#modules').scrollIntoView({ block: 'start' })
+  }
+  return button
+}
+
+function searchScope() {
+  const scope = savedOnly ? projects.filter((p) => saved.has(p.name)) : projects
+  return matching(scope, '', query.value)
+}
+
+function drawModules(pool = searchScope()) {
+  const counts = moduleIndex(pool)
+  $('#modules').hidden = !modules.size
+  $('#moduleLabel').textContent = tr('modules')
+  const featured = ['購物車', '客戶管理', '庫存管理', '線上預約', '報價管理', '掃碼點餐']
+  const keys = [...new Set([...featured, ...modules.keys()])].filter(
+    (key) => counts.has(key) || key === selected,
+  )
+  const limit = compact.matches ? 2 : 5
+  const visible = expanded ? keys : keys.slice(0, limit)
+  if (selected && !visible.includes(selected)) visible[visible.length - 1] = selected
+  more.hidden = keys.length <= limit
+  more.setAttribute('aria-expanded', expanded)
+  $('span', more).textContent = tr(expanded ? 'less' : 'more') + (expanded ? '' : ' (' + keys.length + ')')
+  filters.replaceChildren(
+    moduleButton('', tr('all'), pool.length),
+    ...visible.map((key) => {
+      const item = modules.get(key)
+      return moduleButton(key, translated(item.labels), counts.get(key)?.count ?? 0)
+    }),
+  )
+}
+more.onclick = () => {
+  expanded = !expanded
+  drawModules()
+}
+compact.addEventListener('change', () => drawModules())
+
 function card(p, index) {
   const el = $('#card').content.firstElementChild.cloneNode(true)
   const q = (s) => $(s, el)
@@ -118,9 +193,10 @@ function card(p, index) {
   q('h2').textContent = p.title
   q('.subtitle').textContent = translated(p.subtitle)
   q('.desc').textContent = translated(p.description)
-  for (const tag of translated(p.tags)) {
+  q('.tags').setAttribute('aria-label', tr('modules'))
+  for (const [i, key] of (p.tags?.[0] || []).entries()) {
     const li = document.createElement('li')
-    li.textContent = tag
+    li.append(moduleButton(key, translated(p.tags)[i] ?? key))
     q('ul').append(li)
   }
   const kind = p.category === 'shop' ? 'shop' : 'web'
@@ -144,14 +220,9 @@ function card(p, index) {
   return el
 }
 function draw() {
-  const words = norm(query.value.trim()).split(/\s+/)
-  const matches = projects.filter((p) => {
-    if (savedOnly && !saved.has(p.name)) return false
-    const text = norm(
-      [p.title, p.name, p.date, p.subtitle, p.description, p.tags, strings[p.category]].flat(2).join(' '),
-    )
-    return words.every((w) => text.includes(w))
-  })
+  const pool = searchScope()
+  const matches = selected ? matching(pool, selected, '') : pool
+  drawModules(pool)
   $('#heading').textContent = tr(savedOnly ? 'saves' : 'heading')
   $('#saved').setAttribute('aria-pressed', savedOnly)
   $('#savedCount').hidden = !saved.size
@@ -196,6 +267,10 @@ try {
   const res = await fetch('catalog.json', { cache: 'no-cache' })
   if (!res.ok) throw Error()
   projects = (await res.json()).filter((p) => /^web-\d{8}-[a-z0-9-]+$/.test(p.name))
+  for (const p of projects) p.search = searchIndex(p, strings[p.category])
+  modules = moduleIndex(projects)
+  const key = new URL(location.href).searchParams.get('module')
+  if (modules.has(key)) selected = key
   refreshSaved()
 } catch {
   failed = true
@@ -224,7 +299,7 @@ $('#saved').onclick = () => {
 $('#clear').onclick = () => {
   savedOnly = false
   query.value = ''
-  draw()
+  choose('')
   query.focus()
 }
 window.addEventListener('storage', (e) => {

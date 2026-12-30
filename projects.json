@@ -8,10 +8,93 @@
       "Choose camping gear for your next trip. Build a packing list, check the weight and add missing items to your bag.",
       "次の山旅に向けた道具選び。行程に合わせて持ち物リストを作り、装備の重さを確認して、足りない物をバッグに追加できます。"
     ],
-    "tags": [
-      ["商品搜尋", "行前清單", "模擬結帳"],
-      ["Gear search", "Packing list", "Demo checkout"],
-      ["商品検索", "持ち物リスト", "購入体験"]
+    "modules": [
+      "購物車",
+      "商品搜尋",
+      "商品收藏",
+      "行前清單",
+      "運費試算",
+      "模擬結帳",
+      "訂單紀錄",
+      "列印 / PDF"
+    ]
+  },
+  "web-20261230-stockroom": {
+    "title": "Stockroom",
+    "subtitle": ["進銷存管理系統", "Inventory tracker", "在庫・入出庫管理"],
+    "description": [
+      "掃描條碼登記進出貨，查看庫存變化和待補貨商品，匯出庫存與異動明細。",
+      "Scan barcodes to log stock movements, spot items that need restocking and export inventory reports.",
+      "バーコードで入出庫を記録。補充が必要な商品を確認し、在庫と履歴を出力できます。"
+    ],
+    "modules": ["庫存管理", "商品管理", "條碼掃描", "進出貨", "庫存警示", "報表分析", "CSV 匯出"]
+  },
+  "web-20261230-koji": {
+    "title": "麴日食堂",
+    "subtitle": ["餐廳 QR Code 點餐系統", "KOJI · QR table ordering", "麹日食堂 · テーブル注文"],
+    "description": [
+      "掃桌碼挑選餐點、客製配料，從廚房看板追蹤出餐，再合併同桌訂單模擬結帳。",
+      "Scan a table code, customize dishes and follow each order through the kitchen to a simulated checkout.",
+      "テーブルのQRから料理を選び、キッチンでの進捗を確認。テーブルごとの会計も体験できます。"
+    ],
+    "modules": [
+      "掃碼點餐",
+      "購物車",
+      "餐點客製",
+      "訂單管理",
+      "廚房看板",
+      "供應管理",
+      "模擬結帳",
+      "訂單紀錄",
+      "列印 / PDF"
+    ]
+  },
+  "web-20261230-orbit-crm": {
+    "title": "Orbit CRM",
+    "subtitle": ["客戶與商機管理", "Customer & sales tracking", "顧客・商談管理"],
+    "description": [
+      "拖曳商機卡片更新進度，設定跟進提醒、製作報價單，並按負責人比較成交表現。",
+      "Move deals between stages, schedule follow-ups, create quotes and compare results by sales rep.",
+      "商談カードを動かして進捗を更新。フォローの予定や見積書を管理し、担当者ごとの成約状況を比較できます。"
+    ],
+    "modules": [
+      "客戶管理",
+      "商機看板",
+      "跟進提醒",
+      "報價管理",
+      "成交分析",
+      "報表分析",
+      "CSV 匯出",
+      "列印 / PDF"
+    ]
+  },
+  "web-20261230-mori-salon": {
+    "title": "MORI Hair Atelier",
+    "subtitle": ["美髮預約系統", "Salon booking", "ヘアサロン予約"],
+    "description": [
+      "挑選設計師和服務，查詢空檔並加入行事曆。店家可調整班次，系統會檢查預約衝突。",
+      "Pick a stylist and services, find a time and save it to your calendar. Manage shifts and check for overlaps.",
+      "スタイリストとメニューを選び、空き時間を予約してカレンダーに追加。シフト変更時も予約の重複を確認できます。"
+    ],
+    "modules": ["線上預約", "排班管理", "時段檢查", "預約管理", "行事曆匯出"]
+  },
+  "web-20261230-formquote": {
+    "title": "FormQuote",
+    "subtitle": ["3D 列印即時估價", "3D printing estimates", "3Dプリント見積"],
+    "description": [
+      "在瀏覽器中載入 STL，旋轉預覽模型。調整材質、填充率和數量，查看費用明細並匯出報價單。",
+      "Load an STL locally and rotate the model. Adjust material, infill and quantity, then export an itemized quote.",
+      "端末内でSTLを読み込み、モデルを回転して確認。素材、充填率、数量を調整し、見積書を出力できます。"
+    ],
+    "modules": [
+      "STL 載入",
+      "3D 預覽",
+      "材質選擇",
+      "即時估價",
+      "報價管理",
+      "報價單匯出",
+      "CSV 匯出",
+      "列印 / PDF"
     ]
   }
 }
