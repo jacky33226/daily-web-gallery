@@ -51,6 +51,21 @@ test('cross-language synonyms, multiple terms and exact module selection', () =>
   assert(!moduleIndex(projects).has('會員管理'))
 })
 
+test('every selected module must be present, independently of text search', () => {
+  const pair = ['購物車', '商品收藏']
+  assert.deepEqual(titles('', []), titles(''))
+  assert.deepEqual(titles('', ['購物車']), ['RIDGE', '麴日食堂'])
+  assert.deepEqual(titles('', pair), ['RIDGE'])
+  assert.deepEqual(titles('shopping bag', [...pair].reverse()), ['RIDGE'])
+  assert.deepEqual(titles('掃碼', pair), [])
+  assert.deepEqual(titles('', [...pair, '行前清單']), ['RIDGE'])
+  assert.deepEqual(titles('', ['購物車', '庫存管理']), [])
+  assert.deepEqual(titles('', ['購物車', '掃碼點餐']), ['麴日食堂'])
+  assert.deepEqual(titles('', ['購物車', '商品']), [])
+  assert.deepEqual(titles('', ['報價管理', 'CSV 匯出']), ['FormQuote', 'Orbit CRM'])
+  assert.equal(moduleIndex(matching(projects, pair)).get('購物車').count, 1)
+})
+
 test('new pages declare modules explicitly, including previously unknown ones', () => {
   const repo = { name: 'web-20270107-example' }
   const p = metadata(repo, { modules: '會員管理，會員管理, 課程管理|Course management|講座管理|課程維護' })

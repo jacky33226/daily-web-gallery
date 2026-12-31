@@ -26,9 +26,11 @@ export function searchIndex(p, category) {
   return [...words, ...words.map((s) => s.replace(/\s+/g, ''))].join(' ')
 }
 
-export function matching(projects, selected, query) {
+export function matching(projects, selected = [], query = '') {
+  // Older gallery pages pass a single key, or an empty string for All.
+  const required = Array.isArray(selected) ? selected : [selected].filter(Boolean)
   const words = normalize(query).split(/\s+/)
   return projects.filter(
-    (p) => (!selected || p.tags?.[0]?.includes(selected)) && words.every((w) => p.search.includes(w)),
+    (p) => required.every((key) => p.tags?.[0]?.includes(key)) && words.every((w) => p.search.includes(w)),
   )
 }

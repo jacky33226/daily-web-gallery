@@ -1,4 +1,4 @@
-import { matching, moduleIndex, searchIndex } from './search.js'
+import { matching, moduleIndex, searchIndex } from './search.js?v=3'
 
 const $ = (s, scope = document) => scope.querySelector(s)
 const symbols = {
@@ -37,6 +37,15 @@ const strings = {
   remove: ['取消收藏', 'Unsave', 'お気に入りから削除'],
   search: ['搜尋作品、模組…', 'Sites, modules…', '作品・機能を検索'],
   modules: ['功能模組', 'Modules', '機能タグ'],
+  matchAll: ['可複選，須全部符合', 'Match all selected modules', '複数選択可・すべてに一致'],
+  selection: ['已選 {n} 項，符合 {m} 件', '{n} selected · {m} found', '{n}件を選択・該当 {m}件'],
+  clearModules: ['清除模組篩選', 'Clear module filters', '機能の絞り込みを解除'],
+  removeFilter: ['取消篩選', 'Remove filter', '絞り込みを解除'],
+  fewer: [
+    '取消部分模組，或試試其他關鍵字。',
+    'Remove a module or try another keyword.',
+    '選択した機能を減らすか、別のキーワードをお試しください。',
+  ],
   all: ['全部', 'All', 'すべて'],
   more: ['更多模組', 'More modules', 'もっと見る'],
   less: ['收合', 'Show less', '閉じる'],
@@ -110,15 +119,16 @@ const filters = $('#filters')
 const more = $('#more')
 const compact = matchMedia('(max-width: 880px)')
 let modules = new Map()
-let selected = ''
+let selected = []
 let expanded = false
 
 function choose(key) {
-  selected = key === selected ? '' : key
-  expanded = false
+  if (!key) selected = []
+  else if (selected.includes(key)) selected = selected.filter((k) => k !== key)
+  else selected.push(key)
   const url = new URL(location.href)
-  if (selected) url.searchParams.set('module', selected)
-  else url.searchParams.delete('module')
+  url.searchParams.delete('module')
+  for (const module of selected) url.searchParams.append('module', module)
   history.replaceState(null, '', url)
   draw()
 }
@@ -127,42 +137,59 @@ function moduleButton(key, label, count) {
   const button = document.createElement('button')
   button.type = 'button'
   button.dataset.module = key
-  button.setAttribute('aria-pressed', key === selected)
+  const pressed = key ? selected.includes(key) : selected.length === 0
+  button.setAttribute('aria-pressed', pressed)
   button.textContent = label
   if (count != null) {
+    if (key && pressed) {
+      const check = document.createElement('span')
+      check.setAttribute('aria-hidden', 'true')
+      check.className = 'check'
+      button.prepend(check)
+    }
+    if (!key && !pressed) button.title = tr('clearModules')
     const number = document.createElement('small')
     number.textContent = count
     button.append(number)
   } else {
-    button.setAttribute('aria-label', tr('filter') + ' · ' + label)
+    button.setAttribute('aria-label', tr(pressed ? 'removeFilter' : 'filter') + ' · ' + label)
   }
   button.onclick = () => {
+    if (count == null) expanded = false
     choose(key)
-    const active = filters.querySelector('[aria-pressed="true"]')
+    const active =
+      Array.from(filters.children).find((b) => b.dataset.module === key) || filters.firstElementChild
     active.focus({ preventScroll: true })
-    if (active.getBoundingClientRect().top < 0) $('#modules').scrollIntoView({ block: 'start' })
+    if (count == null) $('#modules').scrollIntoView({ block: 'start' })
+    else active.scrollIntoView({ block: 'nearest' })
   }
   return button
 }
 
 function searchScope() {
   const scope = savedOnly ? projects.filter((p) => saved.has(p.name)) : projects
-  return matching(scope, '', query.value)
+  return matching(scope, [], query.value)
 }
 
-function drawModules(pool = searchScope()) {
-  const counts = moduleIndex(pool)
+function drawModules(pool = searchScope(), matches = matching(pool, selected)) {
+  const available = moduleIndex(pool)
+  const counts = selected.length ? moduleIndex(matches) : available
   $('#modules').hidden = !modules.size
   $('#moduleLabel').textContent = tr('modules')
-  const featured = ['購物車', '客戶管理', '庫存管理', '線上預約', '報價管理', '掃碼點餐']
+  $('#moduleHint').textContent = selected.length
+    ? tr('selection').replace('{n}', selected.length).replace('{m}', matches.length)
+    : tr('matchAll')
+  const featured = ['購物車', '商品收藏', '客戶管理', '庫存管理', '線上預約', '報價管理', '掃碼點餐']
   const keys = [...new Set([...featured, ...modules.keys()])].filter(
-    (key) => counts.has(key) || key === selected,
+    (key) => available.has(key) || selected.includes(key),
   )
-  const limit = compact.matches ? 2 : 5
-  const visible = expanded ? keys : keys.slice(0, limit)
-  if (selected && !visible.includes(selected)) visible[visible.length - 1] = selected
-  more.hidden = keys.length <= limit
-  more.setAttribute('aria-expanded', expanded)
+  // Keep every selected module within reach, even with no results or on a narrow screen.
+  const limit = Math.max(selected.length, compact.matches ? 2 : 5)
+  const suggested = keys.filter((key) => !selected.includes(key) && counts.has(key))
+  const collapsed = [...selected, ...suggested].slice(0, limit)
+  const visible = expanded ? keys : collapsed
+  more.hidden = keys.length === collapsed.length
+  more.setAttribute('aria-expanded', expanded && !more.hidden)
   $('span', more).textContent = tr(expanded ? 'less' : 'more') + (expanded ? '' : ' (' + keys.length + ')')
   filters.replaceChildren(
     moduleButton('', tr('all'), pool.length),
@@ -221,8 +248,8 @@ function card(p, index) {
 }
 function draw() {
   const pool = searchScope()
-  const matches = selected ? matching(pool, selected, '') : pool
-  drawModules(pool)
+  const matches = selected.length ? matching(pool, selected) : pool
+  drawModules(pool, matches)
   $('#heading').textContent = tr(savedOnly ? 'saves' : 'heading')
   $('#saved').setAttribute('aria-pressed', savedOnly)
   $('#savedCount').hidden = !saved.size
@@ -236,7 +263,7 @@ function draw() {
   $('#empty').hidden = failed || matches.length > 0
   const noSaves = savedOnly && !saved.size
   $('#empty h2').textContent = tr(noSaves ? 'empty' : 'none')
-  $('#empty p').textContent = tr(noSaves ? 'tip' : 'hint')
+  $('#empty p').textContent = tr(noSaves ? 'tip' : selected.length ? 'fewer' : 'hint')
 }
 function localize() {
   document.documentElement.lang = ['zh-Hant', 'en', 'ja'][lang]
@@ -269,8 +296,8 @@ try {
   projects = (await res.json()).filter((p) => /^web-\d{8}-[a-z0-9-]+$/.test(p.name))
   for (const p of projects) p.search = searchIndex(p, strings[p.category])
   modules = moduleIndex(projects)
-  const key = new URL(location.href).searchParams.get('module')
-  if (modules.has(key)) selected = key
+  const keys = new URL(location.href).searchParams.getAll('module')
+  selected = [...new Set(keys.filter((key) => modules.has(key)))]
   refreshSaved()
 } catch {
   failed = true
@@ -299,6 +326,7 @@ $('#saved').onclick = () => {
 $('#clear').onclick = () => {
   savedOnly = false
   query.value = ''
+  expanded = false
   choose('')
   query.focus()
 }
